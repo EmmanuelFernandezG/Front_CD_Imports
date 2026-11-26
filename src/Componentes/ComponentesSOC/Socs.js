@@ -175,7 +175,6 @@ const contactosall = async () => {
 };
     const Guardar = async () => {
        try {
-        //const statusActual = ((registro.reimp && registro.reimp !== "")? registro.reimp: (registro.ubicacion_en_archivo && registro.ubicacion_en_archivo !== "") ? `EA${registro.ubicacion_en_archivo}-0` : ((registro.rea && registro.rea !== "") ? `R${registro.rea}-1` : "1"));
         const EA = registro.ubicacion_en_archivo && registro.ubicacion_en_archivo !== "";
         const REA = registro.rea && registro.rea !== "";
         const REIMP = registro.reimp && registro.reimp !== "";
@@ -230,7 +229,7 @@ const contactosall = async () => {
           
         const datosLog = {asistentepos: usuarioLocal, nopo: registro.foliott, numero_reimp: statusActual, 
         status_reimp: (registro.status_de_embarque.includes("C") || registro.status_de_embarque.includes("X")) ? "Cerrada" : "Abierta", rea: registro.rea || ""
-          , ubicacion_en_archivo: registro.ubicacion_en_archivo || "", reimp: registro.reimp || "", fecha_recibo_log: fechaYHora};
+          , ubicacion_en_archivo: registro.ubicacion_en_archivo || "", reimp: registro.reimp || "", enviosap: fechaYHora};
 
       const exists = logs.some(logitem => logitem.nopo === registro.foliott ||  logitem.nopo === registro.nooc); 
       if (exists === false){

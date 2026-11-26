@@ -5,16 +5,13 @@ import { Alert, Input } from "@mui/material";
 import { BUs } from "../Componentes/materialReutilizable/RangosReusables.js";
 import { GeneraHistorial } from "../Componentes/materialReutilizable/GenerarHistorial.js";
 import { obtenerEstadoEnvio, BUs_Piloto , LiberadaPorMatrices } from "../Componentes/materialReutilizable/AreaDestino.js";
-import { use } from "react";
 
 function NuevaPO() {
   const [x, setx] = useState();
-  const [revisado, setrevisado]= useState();
   const [sub, setsub] = useState();
   const[view,setview]= useState(false);
   const[view2,setview2]= useState(false);
-  const[SegundaCerrada, setSegundaCerrada] = useState([]);  
-  const[registro, setRegistro] = useState([]);
+  const[registro, setRegistro] = useState([])
   const[registrohist, setRegistrohist] = useState({});
   const[registroanterior, setRegistroanterior] = useState([])
   const opciones = { day: "2-digit", month: "2-digit", year: "numeric" };
@@ -24,53 +21,47 @@ function NuevaPO() {
     ];
   
    const todosLlenos = llenos.every(  campo => typeof campo === 'string' && campo.trim() !== '');
-   
-const crearRegistro = ()=>{
+   const crearRegistro = ()=>{
         if(todosLlenos || registro.segunda === "PF") {
-          if( (registro.montopi === '' || registro.montopi === null)  && registro.segunda !== "PF"){
-          alert("Favor de llenar Monto")
-          }else{
-        const value = obtenerEstadoEnvio(null, registro); 
-        registro.area_destino = value;
-              if (registro.fecha_matrices !== null && registro.fecha_matrices.includes("/")) {
-                const [day, month, year] = registro.fecha_matrices.split('/');
-          registro.fecha_matrices = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T00:00`;       
-        }    
-      if(registro.id === undefined || x === "segunda"){
-
-          const {...registroSinId } = SegundaCerrada;
-           ClientesService.matrizPatch(SegundaCerrada.id,{...registroSinId, visibilidad: false }).then(()=>{
-          }).catch((error)=>{
-               console.log(error)
-             })
-               registro.liberacion_de_matr_con_sello = registro.liberacion_de_matr_con_sello === undefined ? "-" : registro.liberacion_de_matr_con_sello
-                 ClientesService.createClientes({ ...registro, visibilidad: true }).then(() =>{
-                 setview(false)
-             }).catch((error)=>{
-                 console.log(error)
-             })
-                 GeneraHistorial("nuevo", registrohist , registroanterior)
-      }else{
-          ClientesService.updateClientes(registro.id, registro).then(() =>{
-          setview(false)
-      }).catch((error)=>{
-         console.log(error)
-      })
-          GeneraHistorial(registro.id, registrohist , registroanterior)
+              if( (registro.montopi === '' || registro.montopi === null)  && registro.segunda !== "PF"){
+               alert("Favor de llenar Monto")
+              }else{
+            const value = obtenerEstadoEnvio(null, registro); 
+            registro.area_destino = value;
+                   if (registro.fecha_matrices !== null && registro.fecha_matrices.includes("/")) {
+                    const [day, month, year] = registro.fecha_matrices.split('/');
+              registro.fecha_matrices = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T00:00`;       
+             }    
+                   if(registro.id === undefined){
+                      registro.liberacion_de_matr_con_sello = registro.liberacion_de_matr_con_sello === undefined ? "-" : registro.liberacion_de_matr_con_sello
+                          ClientesService.createClientes(registro).then((response) =>{
+                                setview(false)
+                          }).catch((error)=>{
+                                console.log(error)
+                          })
+                          GeneraHistorial("nuevo", registrohist , registroanterior)
+                 }else{
+                      ClientesService.updateClientes(registro.id, registro).then((response) =>{
+                            setview(false)
+                      }).catch((error)=>{
+                            console.log(error)
+                      })
+                        GeneraHistorial(registro.id, registrohist , registroanterior)
+     }
+        } }else{
+               alert("Favor de llenar todos los Campos")
+         }
+         setx()
+} 
+    const handleKeyPress = (event) => {
+      if(event.key === 'Enter'){
+        handleopen();
       }
-    } }else{
-          alert("Favor de llenar todos los Campos")
     }
-    setx()
- } 
-const handleKeyPress = (event) => {
-    if(event.key === 'Enter'){
-      handleopen();
-    }
-}
+
 
         const fchAreaDest = new Date();
-        fchAreaDest.setDate(fchAreaDest.getDate() + 3);
+        fchAreaDest.setDate(fchAreaDest.getDate() + 5);
         const fechaMaxAreaDestino = fchAreaDest.toISOString().split("T")[0];
     
         const hoyinput = new Date();
@@ -87,10 +78,9 @@ const seg_corr = (x)=>{
             setview2(false)
       }else{
        let id = registro.id           
-        setSegundaCerrada(registro)
-      ClientesService.getnuevapoNA(sub).then((response) => {
-      if (response.data[response.data.length - 1 ]?.folio_tt !== undefined) {
-  const datos = response.data[response.data.length - 1];
+ClientesService.getnuevapoNA(sub).then((response) => {
+      if (response.data[0]?.folio_tt !== undefined) {
+  const datos = response.data[0];
   const datosFormateados = Object.fromEntries(
     Object.entries(datos).map(([clave, valor]) => {
       if (typeof valor === "string") {
@@ -108,8 +98,8 @@ const seg_corr = (x)=>{
     }));
   datosFormateados.montopi = ""
   setRegistro(datosFormateados); 
-  setRegistro((prev) => ({...prev, ["id"]: x === "segunda" ? undefined : id} ))
-      if (String(response.data[response.data.length - 1].no_oc).startsWith("6")) {
+  setRegistro((prev) => ({...prev, ["id"]: id} ))
+      if (String(response.data[0].no_oc).startsWith("6")) {
           setRegistro((prev) => ({...prev,   ['confirmador']: "ABRIL ROSALES"}));
       }
   setx('segunda')
@@ -209,28 +199,26 @@ setRegistro(nuevoRegistro);
   setRegistrohist(nuevoRegistro)
 
 };
-
-const handleopen = ()=>{
+  const handleopen = ()=>{
       ClientesService.getnuevapo(sub).then((response) => {
-        const largoResp = response.data.length - 1
-      setrevisado(largoResp + 1)
-        if (response.data[largoResp].folio_tt !== undefined) {
-           setRegistroanterior(response.data[largoResp])
-           setRegistro(response.data[largoResp])
-        if (String(response.data[largoResp].no_oc).startsWith("6")) {
+      if (response.data[0].folio_tt !== undefined) {
+           setRegistroanterior(response.data[0])
+           setRegistro(response.data[0])
+        if (String(response.data[0].no_oc).startsWith("6")) {
             setRegistro((prev) => ({...prev,   ['confirmador']: "ABRIL ROSALES"}));
         }
            setview2(true);
            setx('Correccion')
-       if (response.data[largoResp].segunda ==='NO')
+       if (response.data[0].segunda ==='NO')
             setview2(true);
          }else{
            alert("NO EXISTE PO " + sub + " en Socs")
 }}
     ).catch(error => {
+
   ClientesService.getnuevapoNA(sub).then((response) => { 
-    if (response.data[response.data.length - 1]?.folio_tt !== undefined) {
-      const datos = response.data[response.data.length -1];
+    if (response.data[0]?.folio_tt !== undefined) {
+      const datos = response.data[0];
       const datosFormateados = Object.fromEntries(
         Object.entries(datos).map(([clave, valor]) => {
           if (typeof valor === "string" &&
@@ -254,12 +242,14 @@ const handleopen = ()=>{
         setview2(true);
       }
     } else {
+
       alert("NO EXISTE PO " + sub + " en Socs");
     }
   }).catch(error => {
     console.log(error);
   });
 });
+
 };
 
 const fechaFormateada = (fecha) => { 
@@ -306,10 +296,8 @@ if (view2){
         <Stack direction='column' >
           <br></br>
           <div style={{border:"groove"}}>
-            <Stack direction='row' spacing={5}>
-                <h2 style={{ marginLeft:"10px" ,  color: registro.status_de_embarque === "X" ? "red": "black" }}> {x === undefined ? registro.status_de_embarque === "X" ? "CANCELADA" : "Nuevo Registro" : x ==="Correccion" ? "CORRECCIÓN" : "SEGUNDA" }     </h2> 
-                <h4 style={{display:revisado === 0 ? "none" : ""}}>{revisado === 0 ? "" : "R" + revisado}</h4>
-            </Stack>
+          <h2 style={{ marginLeft:"10px" ,  color: registro.status_de_embarque === "X" ? "red": "black" }}> {x === undefined ? registro.status_de_embarque === "X" ? "CANCELADA" : "Nuevo Registro" : x ==="Correccion" ? "CORRECCIÓN" : "SEGUNDA" }     </h2> 
+          
             <label style={{marginLeft:"12px"}} for="fecha_de_recepcion" >FECHA DE RECEPCION</label> 
           <input onChange={(a)=>{ActualizarRegistro(a)}} type="date" name="fecha_de_recepcion" min={fechaMin} max={fechaMax} value={registro.fecha_de_recepcion?.split('T')[0]} onKeyDown={(e) => e.preventDefault()}/>
             <label style={{marginLeft:"12px"}} for="fecha_inicio" >FECHA INICIO</label> 

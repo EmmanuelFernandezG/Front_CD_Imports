@@ -174,11 +174,7 @@ const handleClose2 = () => {
 const abrirsegunda = ()=>{
   const posSep = filtrMasivo.split("\n")
   posSep.map(item => {
-      ClientesService.getsocsR(item).then((response)=>{
-        setobjMasiv(prev => ({
-          ...(prev || {}),
-          [response.data.id]: response.data
-        }));
+      ClientesService.getsocsR(item).then((response)=>{ setobjMasiv(prev => ({ ...(prev || {}), [response.data.id]: response.data  }));
       }).catch((err)=>{
         console.log(err)
       })
@@ -199,12 +195,8 @@ const abrirsegunda = ()=>{
             onChange={(e)=>{setfiltrMasivo(e.target.value)}}
           ></textarea>
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <button
-            onClick={() => { abrirsegunda();}} className="btn btn-success" >{" "} Confirmar{" "}</button>
-          <button style={{ marginLeft: "10px" }}
-            className="btn btn-danger"
-            onClick={handleClose}
-          > Cancelar{" "}</button>
+          <button onClick={() => { abrirsegunda();}} className="btn btn-success" >{" "} Confirmar{" "}</button>
+          <button style={{ marginLeft: "10px" }} className="btn btn-danger" onClick={handleClose} > Cancelar{" "}</button>
         </div>
         <br></br>
       </Dialog>
@@ -214,7 +206,7 @@ const abrirsegunda = ()=>{
     return (
       <Dialog onClose={handleClose2} open={dialogo2} style={{backgroundColor: "rgba(255,255,255,0.3)",  backdropFilter: "blur(8px)",}}>
         <DialogTitle>Pega POs a modificar Masivo </DialogTitle>
-        <div style={{ border:'solid black 2px', padding:'2%', height: "400px", width: "600px" , backgroundColor: 'transparent', boxShadow: "none",}}>
+        <div style={{ border:'solid black 2px', padding:'2%', height: "450px", width: "600px" , backgroundColor: 'transparent', boxShadow: "none",}}>
           <label style={{borderRadius:'5px',border:'solid black 1px',padding:'1%'}}>  {filtrMasivo}</label>
           <br ></br>
             <label style={{padding:'2%'}}>Control Interno</label>
@@ -233,6 +225,9 @@ const abrirsegunda = ()=>{
             <input type='date' name='enviodp' onChange={(e)=>{guardarfecha(e)}} /></label>
             <label style={{marginLeft:'2%', padding:'1%', border:'solid 1px gray' ,borderRadius:'5px'}}>Envío Compras<br></br>
             <input type='date' name='enviodc' onChange={(e)=>{guardarfecha(e)}} /></label>
+<div style={{marginTop:'3%'}}></div>
+            <label style={{marginLeft:'2%', padding:'1%', border:'solid 1px gray' ,borderRadius:'5px'}}>Envío EA<br></br>
+            <input type='date' name='promesa_de_embarque_proforma' onChange={(e)=>{guardarfecha(e)}} /></label>
      </div>       
 
             <label style={{marginTop:'3%', color:'red'}}><b>Observaciones será modificado</b></label>

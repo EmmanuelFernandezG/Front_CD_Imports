@@ -163,6 +163,14 @@ class Clienteservice {
     return axios.post(documentos_AUDIT + "/documentos/archivos/nuevoDoc" , nuevoDoc)
   }
 
+  getSiguienteFolioTrial(bu){
+    return axios.get(documentos_AUDIT+ "/trialorder/siguiente-folio?bu=" + bu)
+  }
+
+  getImagenTipoDeCambioTrial(){
+    return axios.get(documentos_AUDIT+ "/trialorder/imagen/tipo-cambio", {responseType:"blob"});
+  }
+
   putDocumentos (idDoc, documento){
     return axios.put(documentos_AUDIT + "/documentos/archivos/nuevoDoc/" + idDoc , documento)
   }
@@ -229,6 +237,9 @@ getFabricasByProveedor(noSap) {
 }
 getTpPm(PO) {
   return axios.get(documentos_AUDIT+ "/formatos/tppm/"+ PO);
+}
+getTpPmPorMaterial(material) {
+    return axios.get(documentos_AUDIT + "/formatos/tppm/material/" + material);
 }
 getNombreFabrica(noSap, sapFabrica) {
   return axios.get(documentos_AUDIT + "/formatos/fabricas/nombre?noSap=" + noSap + "&sapFabrica=" + sapFabrica);

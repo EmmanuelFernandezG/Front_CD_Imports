@@ -15,7 +15,7 @@ function Matriz_Planta() {
   const [loading, setLoading] = useState(false);
   const [contactosPlanta, setContactosPlanta] = useState([]);
   const [search, setSearch] = useState({filtroUsuario:'ALL', filtroPo:'', filtroPoText: '',filtroPi:'',fechacerradas:false})
-  
+  const usuario = localStorage.getItem("username")
   useEffect(() => {
     handleVerControlPIs();
   }, []);
@@ -46,7 +46,8 @@ function Matriz_Planta() {
       const Soc_Planta = resSocPlanta.data;
       const contPlanta=resContactosPlanta.data;
       const matricesPlanta=resMatricesPlanta.data; 
-      
+      //const nombresMAtrices=new Set((matricesPlanta ||[]).map(m=>String(m.nombre).trim().toUpperCase()));
+
       const pMap=Object.fromEntries((codiPlan || []).map(c=>[String(c.item).trim(), c.nombre_planner]));
       const buMap = Object.fromEntries((contPlanta || []).map(c => [String(c.responsable || '').trim(), c.bu]));
       const cMap=Object.fromEntries((bufferP || []).map(c=>[String(c.po).trim(), c.codigo]));
@@ -77,7 +78,7 @@ function Matriz_Planta() {
           etdpi: p.etdpi
         }; 
       }); 
-      const datosCompletos = complementar(datosCombinados, Soc_Planta, matricesPlanta)
+      const datosCompletos =complementar(datosCombinados, Soc_Planta, matricesPlanta)
       settablatemp(datosCompletos)
       setRegistros(datosCompletos);
     } catch (error) {
@@ -100,7 +101,7 @@ function Matriz_Planta() {
     const fin = Ffin ? fechaBien(Ffin) : new Date();
     let diasLaborables=0;
     while(inicio <= fin){
-      const esFinDeSemana=((inicio.getDay()) === 0 || (inicio.getDay()) === 6); // sabado 6, domingo 0
+      const esFinDeSemana=((inicio.getDay()) === 0 || (inicio.getDay()) === 6);// sabado 6, domingo 0
       const yyyy=inicio.getFullYear();
       const mm=String(inicio.getMonth() + 1).padStart(2, '0');
       const dd=String(inicio.getDate()).padStart(2, '0');
@@ -115,16 +116,15 @@ function Matriz_Planta() {
     return Math.max(0, diasLaborables - 1);
   }, [feriados]);
 
-  const handleCheckboxChange = async(id, checked, campo) => {
-    const actualizarLista = (prev) =>
-      prev.map((row) => (row.id === id ? { ...row, [campo]: checked ? "OK" : "MAL" } : row));
+  const handleCheckboxChange = async(id, valor, campo) => {
+    const actualizarLista = (prev) => prev.map((row) => (row.id === id ? { ...row, [campo]: valor} : row));
 
     setRegistros(actualizarLista);
     settablatemp(actualizarLista);
     const registroActual = registros.find((row) => row.id === id);
-    if (!registroActual) return;
-    try {
-      await ClientesService.saveControlPIs({...registroActual,  [campo]: checked ? "OK" : "MAL"});
+    if(!registroActual) return;
+    try{
+      await ClientesService.saveControlPIs({...registroActual,  [campo]: valor});
     } catch (error) {
       console.error("Error:", error);
       setRegistros((prev) => prev.map((row) => (row.id === id ? registroActual: row)));
@@ -164,6 +164,7 @@ function Matriz_Planta() {
     const nombresMAtrices=new Map();
     (matricesPlanta || []).forEach(m => {
       const nombreFabrica = String(m.nombre || '').trim();
+      //const traderUtilizado = String(m.trader_utilizado || '').trim();
       if (nombreFabrica) {
         nombresMAtrices.set(nombreFabrica, {
         trader: String(m.trader_utilizado || '').trim(),hoja: String(m.hoja || '').trim().toLowerCase()});
@@ -180,8 +181,10 @@ function Matriz_Planta() {
 
       const fabricaSoc = String(found?.fabrica || element.fabrica || '').trim();
       const traderEncontrado = nombresMAtrices.get(fabricaSoc);
+      //const cumpleCondicion = traderEncontrado && tradersValidos.has(traderEncontrado);
       const esComponentes=["componentes", "componentes / desarrollo componentes","desarrollo componentes"].includes(String(element.bu || "").toLowerCase());
-
+        //Number(elementMatriz.po_th) === Number(element.nopo) || Number(elementMatriz.po) === Number(element.nopo));
+      //******************+*************//bu componentes y/o ¿componenetes y desarrollo????
       let esMatrices=false;
       if(!traderEncontrado){
         esMatrices=esComponentes;}else{
@@ -189,9 +192,11 @@ function Matriz_Planta() {
         const esHojaPmRule = traderEncontrado.hoja === "pm rule";
         esMatrices=(esHojaPmRule && esComponentes) || (esHojaPmRule && !esComponentes);
       }
+      //dentro de return dm:((cumpleCondicion && (element.bu==="Componentes / Desarrollo Componentes" || element.bu==="Desarrollo Componentes" || element.bu==="Componentes"))?"MATRICES":"DIRECTO")};
       return { ...found, ...element, id: element.id ?? `row-${index}`,no_de_proveedor: (found?.no_de_proveedor || element.no_de_proveedor || ""), 
         dm: esMatrices?"MATRICES":"DIRECTO"};
     });
+      //settablatemp(resultado);
     return resultado;
   };
 
@@ -202,7 +207,7 @@ function Matriz_Planta() {
       setSearch(prev => ({ ...prev, filtroPo: rango, filtroPoText: texto }));
     }
   };
-  const filasFiltradas = (tablatemp || []).filter((p) => { 
+  const filasFiltradas = (tablatemp || []).filter((p) => { //datagrid y exp excel
     const filtroPo = search.filtroPo.length === 0 || search.filtroPo.includes(Number(p.po_th)) || search.filtroPo.includes(Number(p.po));
     return filtroPo;
   });
@@ -211,62 +216,77 @@ function Matriz_Planta() {
     {field: "nopo", headerName: "NO. PO", width: 90,editable: false,headerClassName: "gris"},
     {field: "po",headerName: "Folio TT", width: 90, editable: false,headerClassName: "gris"},
     {field: "bu", headerName: "Unidad de Negocio", width: 90, editable: false, headerClassName: "gris"},
-    {field: "comprador", headerName: "Comprador", width: 90, editable: false, headerClassName: "gris"},  
-    {field: "no_de_proveedor", headerName: "# de Proveedor", width: 90, editable: false,headerClassName: "gris"}, 
-    {field: "proveedor", headerName: "Nombre del proveedor", width: 90, editable: false, headerClassName: "gris"}, 
-    {field: "planeador", headerName: "Planeador", width: 150, editable: false, headerClassName: "gris"}, 
-    {field: "codigo", headerName: "Código", editable: false, headerClassName: "gris"},  
-    {field: "fabrica", headerName: "FAB", editable: false, headerClassName: "gris"},  
-    {field: "revisado", headerName: "TT", width: 90, editable: false, headerClassName: "gris"},  
-    {field: "dm", headerName: "D/M", width: 90, editable: false, headerClassName: "gris"},  
-    {field: "etdpo", headerName: "ETD PO", width: 105, editable: false, headerClassName: "gris"}, 
+    {field: "comprador", headerName: "Comprador", width: 90, editable: false, headerClassName: "gris"},  // SALE DE SOC
+    {field: "no_de_proveedor", headerName: "# de Proveedor", width: 90, editable: false,headerClassName: "gris"}, // SALE DE SOC
+    {field: "proveedor", headerName: "Nombre del proveedor", width: 90, editable: false, headerClassName: "gris"}, // SALE DE SOC
+    {field: "planeador", headerName: "Planeador", width: 150, editable: false, headerClassName: "gris"}, // SALE DE SOC REVISAR-.-.-.-.-.-..-.
+    {field: "codigo", headerName: "Código", editable: false, headerClassName: "gris"}, // SALE DE SOC 
+    {field: "fabrica", headerName: "FAB", editable: false, headerClassName: "gris"}, // SALE DE SOC 
+    {field: "revisado", headerName: "TT", width: 90, editable: false, headerClassName: "gris"},  // SALE DE SOC
+    {field: "dm", headerName: "D/M", width: 90, editable: false, headerClassName: "gris"},  // es una condicion
+    {field: "etdpo", headerName: "ETD PO", width: 105, editable: false, headerClassName: "gris"}, // SALE DE SOC
     {field: "etdpi", headerName: "ETD PI", width: 90, editable: true, type: "date", headerClassName: "gris", 
       valueFormatter: (params) => params ? new Date(params).toLocaleDateString("es-MX", opciones) : "" },
-    {field: "familia", headerName: "Familia", width: 140, editable: false, headerClassName: "gris"}, 
-    {field: "razonsocial", headerName: "Razón Social", width: 70, editable: false, headerClassName: "gris",renderCell: (params) => (
+    {field: "familia", headerName: "Familia", width: 140, editable: false, headerClassName: "gris"}, // SALE DE SOC
+    {field: "razonsocial", headerName: "Razón Social", width: 90, editable: false, headerClassName: "gris",renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.razonsocial=== "OK"}
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked,"razonsocial")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"razonsocial")} value={params.row.razonsocial || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)}, 
-    {field: "incoterm", headerName: "Incoterm", width: 80, editable: false, headerClassName: "gris",
+    {field: "incoterm", headerName: "Incoterm", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.incoterm=== "OK"} onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "incoterm")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"incoterm")} value={params.row.incoterm || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
-    {field: "puerto", headerName: "Puerto", width: 70, editable: false, headerClassName: "gris",
+    {field: "puerto", headerName: "Puerto", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.puerto=== "OK"} 
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "puerto")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"puerto")} value={params.row.puerto || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
-    {field: "terminopago", headerName: "Términos de Pago", width: 80, editable: false, headerClassName: "gris",
+    {field: "terminopago", headerName: "Términos de Pago", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.terminopago=== "OK"} 
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "terminopago")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"terminopago")} value={params.row.terminopago || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
-    {field: "cantidad", headerName: "Cantidad", width: 80, editable: false, headerClassName: "gris",
+    {field: "cantidad", headerName: "Cantidad", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.cantidad=== "OK"} 
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "cantidad")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"cantidad")} value={params.row.cantidad || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
-    {field: "precio", headerName: "Precio", width: 70, editable: false, headerClassName: "gris",
+    {field: "precio", headerName: "Precio", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.precio=== "OK"} 
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "precio")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"precio")} value={params.row.precio || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
-    {field: "etd", headerName: "ETD", width: 60, editable: false, headerClassName: "gris",
+    {field: "etd", headerName: "ETD", width: 90, editable: false, headerClassName: "gris",
       renderCell: (params) => (
       <Box sx={{ display: 'flex', alignItems: 'center'}}>
-        <Checkbox size="small" checked={params.row.etd=== "OK"} 
-          onChange={(e) => handleCheckboxChange(params.row.id, e.target.checked, "etd")}/>
+        <select size="small" style={{width: '100%', padding: '7px'}} className='border-0' onChange={(e) => handleCheckboxChange(params.row.id, e.target.value,"etd")} value={params.row.etd || ""} defaultValue={"MAL"}>
+          <option value={"OK"}>OK</option>
+          <option value={"MAL"}>MAL</option>
+        </select>
       </Box>)
     },
     {field: "adicelim", headerName: "Adición Eliminación", width: 100, editable: true, headerClassName: "gris"},
@@ -391,7 +411,7 @@ function Matriz_Planta() {
   function botonesSuperiores() {
     return (
     <GridToolbarContainer>
-      <Link to={`/record/planta/matriz_planta/Nueva_pi`} state={{ datos: registros }} style={{backgroundColor:"#3C7D22"}} className="btn btn-success">NUEVA PI</Link>
+      <Link to={`/record/planta/matriz_planta/nuevapi`} style={{backgroundColor:"#3C7D22"}} className="btn btn-success">NUEVA PI</Link>
       <textarea value={search.filtroPoText} onChange={(e) => filter(e)} style={{marginLeft:'2%', height: '38px', verticalAlign: 'middle'}} placeholder='Filtro PO / PI' id="filtroPO"/>
       <ExportarExcelLOG columns={columns} rows={filasFiltradas} fuente="SocsLog"></ExportarExcelLOG>
     </GridToolbarContainer>
@@ -426,10 +446,6 @@ function Matriz_Planta() {
           checkboxSelection
           columnGroupingModel={gruposDeColumnas} 
           processRowUpdate={processRowUpdate}
-          /* onRowSelectionModelChange={(seleccion) => {
-            setFilasSeleccionadas(seleccion);
-            validarFilasSeleccionadas(seleccion);
-          }} */
           slots={{
           toolbar: botonesSuperiores,
         }}

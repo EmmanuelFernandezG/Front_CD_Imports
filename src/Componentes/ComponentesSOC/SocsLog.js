@@ -206,7 +206,7 @@ const columns = [
           }
         },
         {field: 'comentarios_reimp', headerName: 'Comentarios', width: 150, headerClassName: "gris", editable: true},
-        {field: 'z_estatus_cd', headerName: 'POSICIÓN', width: 150, headerClassName: "trial" ,type: "singleSelect", valueOptions: ["A", "DP", "C", "Colocación", "SAP", "Directos"], editable: true},
+        {field: 'z_estatus_cd', headerName: 'POSICIÓN', width: 150, headerClassName: "trial" ,type: "singleSelect", valueOptions: ["E", "DP", "BU", "Colocación", "SAP", "Directos"], editable: true},
     ];
     
     const gruposDeColumnas = [
@@ -352,7 +352,6 @@ const handleVerLogPos = async () => {
         const reimpValor = (s.reimp !== undefined && s.reimp !== null) ? String(s.reimp).trim() : String(editable.reimp || "").trim();
         const reaValor = (s.rea !== undefined && s.rea !== null) ? String(s.rea).trim() : String(editable.rea || "").trim();
         const eaValor = (s.ubicacion_en_archivo !== undefined && s.ubicacion_en_archivo !== null) ? String(s.ubicacion_en_archivo).trim() : String(editable.ubicacion_en_archivo || "").trim();  
-
         return {
                 ...s,
                 id: s.id,
@@ -383,7 +382,8 @@ const handleVerLogPos = async () => {
                 comentarios_reimp: s ? s.comentarios_reimp : '',
             }; 
         }); 
-        const mRegistros = datosCombinados.filter(r => {
+  
+  const mRegistros = datosCombinados.filter(r => {
             const user = (usuarioActual || "").trim();
             return true;
         });
@@ -402,7 +402,6 @@ const handleVerLogPos = async () => {
   const hora = String(d.getHours()).padStart(2, '0');
   const min = String(d.getMinutes()).padStart(2, '0');
   const seg = String(d.getSeconds()).padStart(2, '0');
-  const fechaHora= `${anio}-${mes}-${dia} ${hora}:${min}:${seg}`;
   const hoyfecha= new Date().toISOString().split('T')[0];
   const reaValor = newRow.rea ? String(newRow.rea).trim() : "";
   const reimpValor = newRow.reimp ? String(newRow.reimp).trim() : "";
@@ -420,7 +419,7 @@ const handleVerLogPos = async () => {
   else{
     sinFecha = newRow.status_reimp === 'Cerrada' && (newRow.enviada === null || newRow.enviada === '' || newRow.enviada === '-');
   }
-  let filaCerrada = { ...newRow, numero_reimp: numLogActual, status_reimp: (sinFecha || newRow.z_estatus_cd === "C") ? 'Cerrada' : newRow.status_reimp, rea: reaValor, ubicacion_en_archivo: eaValor, reimp: reimpValor, fecha_recibo_log: fechaHora};
+  let filaCerrada = { ...newRow, numero_reimp: numLogActual, status_reimp: (sinFecha || newRow.z_estatus_cd === "C") ? 'Cerrada' : newRow.status_reimp, rea: reaValor, ubicacion_en_archivo: eaValor, reimp: reimpValor};
   let filaNueva = null;
   if (sinFecha) {
     const ultimoGuion = numLogActual.lastIndexOf('-');
@@ -438,7 +437,7 @@ const handleVerLogPos = async () => {
         ...newRow, 
         id: `TEMP-${newRow.foliott}-${siguienteNumLog}`,
         status_reimp: 'Abierta', numero_reimp: siguienteNumLog, reciboctrlpos_ctrl: hoyfecha, fecha_reciboctrl: hoyfecha, autorizacion_previa: null, 
-         comentarios_reimp: '', rea: reaValor, ubicacion_en_archivo: eaValor, reimp:reimpValor, fecha_recibo_log: fechaHora
+         comentarios_reimp: '', rea: reaValor, ubicacion_en_archivo: eaValor, reimp:reimpValor
     }
     }
       setRegistros((prev)=>{
@@ -476,7 +475,7 @@ const filter = (e) => {
     if (e.target.id === "filtroUsuario") {
       setSearch(prev => ({...prev,filtroUsuario: e.target.checked ? usuarioLocal : "ALL"}));
     } else if(e.target.id === "fechacerradas") {
-      setSearch(prev => ({...prev,fechacerradas: e.target.checked }));
+      setSearch(prev => ({...prev , fechacerradas: e.target.checked }));
     } else if(e.target.id === "filtroPO") {
       const Ordenes = e.target.value
          const rango = Ordenes.split("\n").map(r => parseInt(r.trim())).filter(r => !isNaN(r))
@@ -511,7 +510,7 @@ const filter = (e) => {
     }
   }
      const sinRepetidos = [...new Set(botGte)];
-    return (
+     return (
         <Box sx={{ p: 1 , marginLeft:'-5%' , width:'110%'}}>
               <div className="d-flex justify-content-between align-items-center mb-4">
                 <h4 style={{ color: '#e91e63' }}>Log PO's</h4>
@@ -555,7 +554,7 @@ const filter = (e) => {
                           const filtroPi = search.filtroPi.length === 0 || search.filtroPi.includes(Number(p.nooc));
                           const fechainicio = search.fechainicio === "" || p.reciboctrlpos >= search.fechainicio;                         
                           const fechafin = search.fechafin === "" || p.reciboctrlpos <= search.fechafin;
-                          const filtroenviadas = search.fechacerradas ? p.enviada === null : (p.enviada === null || p.enviada !== null);
+                          const filtroenviadas = search.fechacerradas ? p.status_reimp === "Cerrada" : p.status_reimp === "Abierta";
                           const filtroGerente = search.gte_responsable_bu === "" || search.gte_responsable_bu === "ALL" || p.gte_responsable_bu === search.gte_responsable_bu; 
                           return filtroUsuario && (filtroPo || filtroPi) && filtroGerente && (fechainicio && fechafin) && filtroenviadas})}
                           fuente="SocsLog"></ExportarExcelLOG>
@@ -584,7 +583,7 @@ const filter = (e) => {
                           const filtroPi = search.filtroPi.length === 0 || search.filtroPi.includes(Number(p.nooc));
                           const fechainicio = search.fechainicio === "" || p.reciboctrlpos >= search.fechainicio;                         
                           const fechafin = search.fechafin === "" || p.reciboctrlpos <= search.fechafin;
-                          const filtroenviadas = search.fechacerradas ? p.enviada === null : (p.enviada === null || p.enviada !== null);
+                          const filtroenviadas = search.fechacerradas ? p.status_reimp === "Abierta" : (p.status_reimp === "Cerrada" || p.status_reimp === "Abierta");
                           const filtroGerente = search.gte_responsable_bu === "" || search.gte_responsable_bu === "ALL" || p.gte_responsable_bu === search.gte_responsable_bu; 
                           return filtroUsuario && (filtroPo || filtroPi) && filtroGerente && (fechainicio && fechafin) && filtroenviadas})}
                           columns={columns}

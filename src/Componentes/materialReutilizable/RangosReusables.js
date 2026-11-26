@@ -60,7 +60,9 @@ export const ordenador =[
 "CNY Trial P.O / NOM",
 "CNY Trial P.O. URGENTE",
 "CNY PO URGENTE",
-"DIRECTA ESPECIAL"
+"DIRECTA ESPECIAL",
+"PESP",
+"CPRA"
 ]
 
 export const razonSocial=[
@@ -175,3 +177,7 @@ export const other_items = {
 2940: {clave:"Otros Cargos libres de cargo",tipo:"lista",valor:["SER","PZAS"]},
 2941: {clave:"Producto para evaluación libres de cargo",tipo:"string",valor:""}
 };
+
+export const responsableProvsAlternos=[
+  "Isabel Cortés Avilés","Diego Reyes Escalona", "Montserrat Saldivar Aguilar"
+]

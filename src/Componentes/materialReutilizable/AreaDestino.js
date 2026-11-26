@@ -5,7 +5,7 @@ export const obtenerEstadoEnvio = (id,row ,value ) => {
     return row.acuse;
   }
   if (
-    ["R", "PPU", "MS", "X", "N/A"].includes(row.liberada_por_matrices) &&
+    ["R", "PPU", "MS", "X", "N/A","r", "ppu", "ms", "x", "n/a"].includes(row.liberada_por_matrices) &&
     row.liberada_por_bu === "ACEPTADA" &&
     row.liberada_por_planeacion === "ACEPTADA"
   ) {
@@ -20,7 +20,7 @@ export const obtenerEstadoEnvio = (id,row ,value ) => {
     }
   }
 
-  if (!["R", "PPU", "MS", "X", "N/A"].includes(row.liberada_por_matrices)) {
+  if (!["R", "PPU", "MS", "X", "N/A","r", "ppu", "ms", "x", "n/a"].includes(row.liberada_por_matrices)) {
       return "COMPRAS";
   }
   if (row.liberada_por_bu !== "ACEPTADA") {
