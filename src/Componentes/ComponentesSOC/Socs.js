@@ -175,6 +175,7 @@ const contactosall = async () => {
 };
     const Guardar = async () => {
        try {
+        //const statusActual = ((registro.reimp && registro.reimp !== "")? registro.reimp: (registro.ubicacion_en_archivo && registro.ubicacion_en_archivo !== "") ? `EA${registro.ubicacion_en_archivo}-0` : ((registro.rea && registro.rea !== "") ? `R${registro.rea}-1` : "1"));
         const EA = registro.ubicacion_en_archivo && registro.ubicacion_en_archivo !== "";
         const REA = registro.rea && registro.rea !== "";
         const REIMP = registro.reimp && registro.reimp !== "";
@@ -192,6 +193,7 @@ const contactosall = async () => {
           await ClientesService.postNuevoSOC(registro);
         } else {
             await ClientesService.putNuevoSOC(registro.id, registro);
+            console.log(registro);
             const responseMatriz = await ClientesService.getnuevapo(registro.foliott);
               if (responseMatriz.data && responseMatriz.data.length > 0) {
                 const promesas = responseMatriz.data.map(itemMatriz => {
@@ -226,10 +228,10 @@ const contactosall = async () => {
             };
             await ClientesService.saveLog(logCerrar);
         }
-          
+
         const datosLog = {asistentepos: usuarioLocal, nopo: registro.foliott, numero_reimp: statusActual, 
-        status_reimp: (registro.status_de_embarque.includes("C") || registro.status_de_embarque.includes("X")) ? "Cerrada" : "Abierta", rea: registro.rea || ""
-          , ubicacion_en_archivo: registro.ubicacion_en_archivo || "", reimp: registro.reimp || "", enviosap: fechaYHora};
+        status_reimp: (registro.status_de_embarque.includes("C") || registro.status_de_embarque.includes("X") || registro.envio_de_laocal_proveedoreoc) ? "Cerrada" : "Abierta", rea: registro.rea || "", rea: registro.rea || ""
+          , ubicacion_en_archivo: registro.ubicacion_en_archivo || "", reimp: registro.reimp || "", fecha_reciboctrl: fecha};
 
       const exists = logs.some(logitem => logitem.nopo === registro.foliott ||  logitem.nopo === registro.nooc); 
       if (exists === false){
@@ -238,7 +240,8 @@ const contactosall = async () => {
           const total = logs.filter(
             logitem => logitem.nopo === registro.foliott || logitem.nopo === registro.nooc
           );
-         await Promise.all(total.map(item => ClientesService.saveLog({ id: item.id, ...datosLog})));
+          await Promise.all(total.map(item => ClientesService.saveLog({ id: item.id, ...datosLog}))
+);
       }
         alert("Registro "+ registro.foliott+" guardado");
        } catch (error) {
@@ -265,13 +268,14 @@ const agregarfecharecibo = ()=>{
             });
         }else if ( i.target.id  === "primer_item"){
               ClientesService.getFamilia(i.target.value).then((response)=>{
-                const tempEval = { ...response.data }; 
+                  setregistro({ ...registro, ...response.data})
+                  const tempEval = { ...response.data }; 
                     if ( tempEval.unidad_de_negocio.includes("Volteck")) {
                       tempEval.unidad_de_negocio = tempEval.unidad_de_negocio.toUpperCase();
                     }else if ( tempEval.unidad_de_negocio.includes("REFACC")) {
                         tempEval.unidad_de_negocio = tempEval.unidad_de_negocio.toLowerCase();
                     }
-                    setregistro({ ...registro, ...tempEval });
+                    setregistro({ ...registro, ...tempEval });      
               }).catch((error)=>{
                 console.log(error)
               })
@@ -489,7 +493,7 @@ if (loading) {
     <span style={{ marginLeft: '1%' }}>{fileName}</span>
       <input type="file" ref={fileRef} onChange={handleChange} hidden />
     <button hidden={cargavis} onClick={()=>{ cargarbatch()}}> Cargar </button>
-    <button hidden={estadolog} style={{marginLeft:'1%' , display: ['PruebasSOC', 'Afloresar'].includes(usuarioLocal) ? '' : 'none'}} onClick={()=>{ abrirAsignar() }} className='btn btn-dark'>Asignar POs</button>
+    <button hidden={estadolog} style={{marginLeft:'1%' , display: ['dvegas', 'Afloresar','fargoteh','fnunezm','Emmanuel'].includes(usuarioLocal) ? '' : 'none'}} onClick={()=>{ abrirAsignar() }} className='btn btn-dark'>Asignar POs</button>
     </div>
 <div hidden={inicial} className="border border-dark-subtle p-3 bg-light rounded shadow-sm">
   {/*  ocultable desde aqiu    */}

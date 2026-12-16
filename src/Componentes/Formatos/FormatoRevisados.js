@@ -92,7 +92,9 @@ function FormatoRevisados() {
             settitulosColor((prev) => ({...prev, etd: checked}))            
         }else if (id=== "Término de pago"){
             const valorProveedor = registro?.proveedor ? Number((registro.proveedor).substring(0, 6))    : "";
+            //console.log(valorProveedor)
             const proveedorOk = proveedores?.find(p => p.noProveedor === valorProveedor);
+            //console.log(proveedorOk)
             setregistro((prev) => ({...prev, terminos_de_pago: proveedorOk?.terminos_de_pago, clvterm: proveedorOk?.c_pag }));
             settitulosColor((prev) => ({...prev, termPago: checked}))            
         }
@@ -122,6 +124,7 @@ function FormatoRevisados() {
             if (indicefila !== undefined){
                 const campo=guiones?"ETD":"um";
                 setdatosTpPm(prev => ({...prev, [indicefila]: { ...prev[indicefila], [campo]: e.target.value }}));   
+                console.log("datostp:"+datosTpPm)   
                 setregistrotabla(prev => ({...prev, [indicefila]: { ...prev[indicefila], [campo]: e.target.value }}));      
             }
         }  
@@ -158,9 +161,11 @@ function FormatoRevisados() {
             }else{
                 try{
                 const response= await ClientesService.getTpPmPorMaterial(codigoItem)
+                //console.log(response.data)
                 const datosRespuesta = Array.isArray(response.data) ? response.data : [response.data];
                 if(datosRespuesta && datosRespuesta.length > 0 && datosRespuesta[0]){
                     const itemData= datosRespuesta[0]
+                    console.log(itemData)
                     setitemsPO(true)
                     setdatosTpPm(prev=>({
                         ...prev, [fila]: {...prev[fila], material:itemData.material, clave: itemData.clave,
@@ -254,6 +259,7 @@ function FormatoRevisados() {
                     
                     //const datosRespuesta = res.sort((a,b)=>(a?.posicion || 0)-(b?.posicion||0));
                     const itemData = datosRespuesta[0];
+                    console.log(datosRespuesta) 
                     if (itemData) {
                         nuevoE[filaDestino] = {
                             ...nuevoE[filaDestino],
@@ -310,7 +316,7 @@ function FormatoRevisados() {
     const valorPo = e.target.value;
     if (valorPo.length === 7) {
         ClientesService.getTpPm(valorPo).then((response) => {
-            if (response.data && (response.data).length > 0) {
+            if (response.data && (response.data).length>0) {
                 const primerItem = response.data[0];
                 setregistro((prev) => ({
                     ...prev, proveedor: primerItem.proveedor,
@@ -458,8 +464,10 @@ function FormatoRevisados() {
                     setfilasTab(totalFilas);
                 }
                 const infProv = resTp.data && resTp.data[0]?.proveedor;
+                //console.log(infProv)
                 if(infProv){
                     const proveedorOk = proveedores?.find((p) => p.noProveedor === (Number(infProv.substring(0, 6))));
+                    //console.log(proveedorOk)
                     setregistro((prev) => ({
                         ...prev,
                         proveedor: infProv,
@@ -653,6 +661,7 @@ function FormatoRevisados() {
                 const mat=String(f?.material || "").trim();
                 if (mat==="2935" || mat === "2941") {
                     const desc=String(f?.descripcion || "").trim();
+                    //console.log(desc)
                     return desc==="" || desc.toLowerCase()==="ingrese descripción";
                 }
                 return false;
