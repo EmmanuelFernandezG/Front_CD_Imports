@@ -52,8 +52,8 @@ const crearRegistro = ()=>{
              })
                  GeneraHistorial("nuevo", registrohist , registroanterior)
       }else{
-          ClientesService.updateClientes(registro.id, registro).then(() =>{
-          setview(false)
+              ClientesService.updateClientes(registro.id, { ...registro, visibilidad: true }).then(() => {
+            setview(false)
       }).catch((error)=>{
          console.log(error)
       })
@@ -310,7 +310,9 @@ if (view2){
           <div style={{border:"groove"}}>
             <Stack direction='row' spacing={5}>
                 <h2 style={{ marginLeft:"10px" ,  color: registro.status_de_embarque === "X" ? "red": "black" }}> {x === undefined ? registro.status_de_embarque === "X" ? "CANCELADA" : "Nuevo Registro" : x ==="Correccion" ? "CORRECCIÓN" : "SEGUNDA" }     </h2> 
-                <h4 style={{display:revisado === 0 ? "none" : ""}}>{revisado === 0 ? "" : "R" + revisado}</h4>
+                {console.log(x)}
+                {console.log(revisado)}
+                <h4 style={{display:(revisado === 0 || revisado === -1) ? "none" : ""}}>{(revisado === 0  && x === "Correccion") ? "" : "R" + revisado}</h4>
             </Stack>
             <label style={{marginLeft:"12px"}} for="fecha_de_recepcion" >FECHA DE RECEPCION</label> 
           <input onChange={(a)=>{ActualizarRegistro(a)}} type="date" name="fecha_de_recepcion" min={fechaMin} max={fechaMax} value={registro.fecha_de_recepcion?.split('T')[0]} onKeyDown={(e) => e.preventDefault()}/>

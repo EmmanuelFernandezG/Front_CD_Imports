@@ -19,7 +19,6 @@ export const obtenerEstadoEnvio = (id,row ,value ) => {
     	  return "ENVIO";
     }
   }
-
   if (!["R", "PPU", "MS", "X", "N/A","r", "ppu", "ms", "x", "n/a"].includes(row.liberada_por_matrices)) {
       return "COMPRAS";
   }
@@ -48,8 +47,7 @@ export const LiberadaPorMatrices = async (row) => {
    else if(row.precio === "OK" && row.condicion_de_matrices !== "NAM"){
     try {
       const response = await ClientesService.getCondMatrices(
-        row.folio_tt,
-        row.no_oc
+        row.folio_tt, row.no_oc
       );
         
       return response.data.liberada_por_matrices === null ? null : response.data.liberada_por_matrices;
@@ -61,18 +59,13 @@ export const LiberadaPorMatrices = async (row) => {
    else if (row.unidad_de_negocio === "REFACCIONES") {
         return "N/ARefs";
   } else if (
-    row.unidad_de_negocio !== "Der. Petróleo 1" &&
-    (row.proveedor === "FORESTON TRADING PTE. ETD" ||
-      row.proveedor === "LESMONT GLOBAL PTE LTD" ||
-      row.proveedor === "LEARTBAR PARTNERS PTE. LTD")
+    row.unidad_de_negocio !== "Der. Petróleo 1" && (row.proveedor === "FORESTON TRADING PTE. ETD" || row.proveedor === "LESMONT GLOBAL PTE LTD" || row.proveedor === "LEARTBAR PARTNERS PTE. LTD")
   ) {
-    
     return "N/AProv";
   } else {
     try {
       const response = await ClientesService.getCondMatrices(
-        row.folio_tt,
-        row.no_oc
+        row.folio_tt, row.no_oc
       );
     
       return response.data.liberada_por_matrices === null ? null : response.data.liberada_por_matrices;
